@@ -18,6 +18,8 @@ add_compile_options(
     -Wnon-virtual-dtor -Woverloaded-virtual
 )
 
+option(BUILD_DASHBOARD "Build ImGui dashboard" ON)
+
 # ── Third-party dependencies via FetchContent ───────────────────────────────
 add_subdirectory(third_party)
 
@@ -39,10 +41,12 @@ add_library(sysmonitor_lib STATIC
     src/analyzer/explainer.cpp
     src/analyzer/risk_engine.cpp
     src/analyzer/event_timeline.cpp
+    src/analyzer/correlation_engine.cpp
     src/analyzer/analyzer.cpp
     src/analyzer/alerter.cpp
     src/core/scheduler.cpp
     src/core/config.cpp
+    src/core/config_watcher.cpp
 )
 
 target_include_directories(sysmonitor_lib PUBLIC
@@ -69,7 +73,6 @@ if(BUILD_TESTS)
 endif()
 
 # ── Dashboard (ImGui native GUI) ────────────────────────────────────────────
-option(BUILD_DASHBOARD "Build ImGui dashboard" ON)
 if(BUILD_DASHBOARD)
     add_executable(sysmonitor_dashboard src/dashboard/dashboard.cpp)
     target_link_libraries(sysmonitor_dashboard PRIVATE

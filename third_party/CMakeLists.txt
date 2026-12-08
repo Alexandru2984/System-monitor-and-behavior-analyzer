@@ -25,48 +25,52 @@ FetchContent_Declare(
     GIT_SHALLOW    TRUE
 )
 
-# Dear ImGui — immediate mode GUI
-FetchContent_Declare(
-    imgui
-    GIT_REPOSITORY https://github.com/ocornut/imgui.git
-    GIT_TAG        v1.91.8
-    GIT_SHALLOW    TRUE
-)
+FetchContent_MakeAvailable(spdlog nlohmann_json googletest)
 
-# implot — plotting extension for ImGui
-FetchContent_Declare(
-    implot
-    GIT_REPOSITORY https://github.com/epezent/implot.git
-    GIT_TAG        v0.16
-    GIT_SHALLOW    TRUE
-)
+if(BUILD_DASHBOARD)
+    # Dear ImGui — immediate mode GUI
+    FetchContent_Declare(
+        imgui
+        GIT_REPOSITORY https://github.com/ocornut/imgui.git
+        GIT_TAG        v1.91.8
+        GIT_SHALLOW    TRUE
+    )
 
-FetchContent_MakeAvailable(spdlog nlohmann_json googletest imgui implot)
+    # implot — plotting extension for ImGui
+    FetchContent_Declare(
+        implot
+        GIT_REPOSITORY https://github.com/epezent/implot.git
+        GIT_TAG        v0.16
+        GIT_SHALLOW    TRUE
+    )
 
-# ── ImGui library (GLFW + OpenGL3 backend) ──────────────────────────────────
-# ImGui doesn't provide a CMakeLists.txt, so we build it ourselves.
-add_library(imgui_lib STATIC
-    ${imgui_SOURCE_DIR}/imgui.cpp
-    ${imgui_SOURCE_DIR}/imgui_demo.cpp
-    ${imgui_SOURCE_DIR}/imgui_draw.cpp
-    ${imgui_SOURCE_DIR}/imgui_tables.cpp
-    ${imgui_SOURCE_DIR}/imgui_widgets.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
-    ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
-    ${implot_SOURCE_DIR}/implot.cpp
-    ${implot_SOURCE_DIR}/implot_items.cpp
-)
+    FetchContent_MakeAvailable(imgui implot)
 
-target_include_directories(imgui_lib PUBLIC
-    ${imgui_SOURCE_DIR}
-    ${imgui_SOURCE_DIR}/backends
-    ${implot_SOURCE_DIR}
-)
+    # ── ImGui library (GLFW + OpenGL3 backend) ──────────────────────────────────
+    # ImGui doesn't provide a CMakeLists.txt, so we build it ourselves.
+    add_library(imgui_lib STATIC
+        ${imgui_SOURCE_DIR}/imgui.cpp
+        ${imgui_SOURCE_DIR}/imgui_demo.cpp
+        ${imgui_SOURCE_DIR}/imgui_draw.cpp
+        ${imgui_SOURCE_DIR}/imgui_tables.cpp
+        ${imgui_SOURCE_DIR}/imgui_widgets.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_glfw.cpp
+        ${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp
+        ${implot_SOURCE_DIR}/implot.cpp
+        ${implot_SOURCE_DIR}/implot_items.cpp
+    )
 
-find_package(glfw3 REQUIRED)
-find_package(OpenGL REQUIRED)
+    target_include_directories(imgui_lib PUBLIC
+        ${imgui_SOURCE_DIR}
+        ${imgui_SOURCE_DIR}/backends
+        ${implot_SOURCE_DIR}
+    )
 
-target_link_libraries(imgui_lib PUBLIC
-    glfw
-    OpenGL::GL
-)
+    find_package(glfw3 REQUIRED)
+    find_package(OpenGL REQUIRED)
+
+    target_link_libraries(imgui_lib PUBLIC
+        glfw
+        OpenGL::GL
+    )
+endif()
